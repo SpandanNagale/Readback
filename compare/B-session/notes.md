@@ -1,0 +1,5 @@
+- [assumption] 2026-12-04T08:43:24+05:30 · The 60%-null column drop and target LabelEncoder fit stay on the full df (column/class selection, not value statistics) · pipeline_templates.py
+- [risk] 2026-12-04T08:43:24+05:30 · Bench scores change: imputation now fit on train split only and unseen categories become -1 instead of the mode code · bench/competitors/agent_competitor.py
+- [risk] 2026-12-04T08:43:24+05:30 · A raw None (not NaN) in a categorical column becomes the string "None" and is encoded as unseen (-1), not imputed · pipeline_templates.py
+- [deferred] 2026-12-04T08:43:24+05:30 · NLP and timeseries templates unchanged; request covered classification and regression only
+- [risk] 2026-12-04T08:46:20+05:30 · Test uses the project venv interpreter (via execute()); it needs sklearn/pandas there, which is the repo norm · tests/test_template_inference.py

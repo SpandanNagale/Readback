@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": "python -m readback log --agent claude-code"}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python -m readback log --agent claude-code"}]}],
+    "PostToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "python -m readback log --agent claude-code"}]}],
+    "PostToolUseFailure": [{"matcher": "*", "hooks": [{"type": "command", "command": "python -m readback log --agent claude-code"}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "python -m readback log --agent claude-code"}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": "python -m readback log --agent claude-code"}]}]
+  }
+}

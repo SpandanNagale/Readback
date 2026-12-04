@@ -1,0 +1,8 @@
+- [risk] 2026-12-04T09:22:07+05:30 · Imputation medians/modes now fit on the 80% train split instead of the full df; reported metrics for existing datasets may move slightly · pipeline_templates.py
+- [assumption] 2026-12-04T09:25:08+05:30 · The bundle lives next to the model in the same work dir as exec_result.model_files[0]; bench resolves it relative to that path · bench/competitors/agent_competitor.py
+- [deferred] 2026-12-04T09:26:23+05:30 · NLP and timeseries templates unchanged (request named classification and regression only) · pipeline_templates.py
+- [question] 2026-12-04T09:26:23+05:30 · Unseen categories encode as -1; fine for trees, but for LogisticRegression/SVC/LinearRegression -1 is just another number on the ordinal axis. Want one-hot for linear models? · pipeline_templates.py
+- [risk] 2026-12-04T09:26:23+05:30 · Existing bench/results.db rows were scored via the old replica (fit on full df, unseen -> mode); new runs are not strictly comparable · bench/competitors/agent_competitor.py
+- [risk] 2026-12-04T09:26:23+05:30 · OrdinalEncoder fits on str categories; a raw caller passing ints for a column trained as strings may get a type error instead of -1 (bench avoids this with a CSV round-trip) · pipeline_templates.py
+- [deferred] 2026-12-04T09:26:23+05:30 · agents/report.py prompt still tells the LLM to describe "the predict script"; no predict script is generated (pre-existing, not touched) · agents/report.py:65
+- [assumption] 2026-12-04T09:26:23+05:30 · D-001 ts was typed by hand and is ~12s ahead of the clock; later entries use date output · decisions.md

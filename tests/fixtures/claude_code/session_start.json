@@ -1,0 +1,8 @@
+{
+ "session_id": "0f0c0536-ea30-445a-9055-8f90cd74718c",
+ "transcript_path": "C:\\Users\\dev\\.claude\\projects\\C--repo\\0f0c0536-ea30-445a-9055-8f90cd74718c.jsonl",
+ "cwd": "C:\\repo",
+ "scratchpad_dir": "C:\\Users\\dev\\AppData\\Local\\Temp\\claude\\3b540e3e99c34d9c\\0f0c0536-ea30-445a-9055-8f90cd74718c\\scratchpad",
+ "hook_event_name": "SessionStart",
+ "source": "startup"
+}

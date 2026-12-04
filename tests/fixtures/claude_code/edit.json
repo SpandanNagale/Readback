@@ -1,0 +1,44 @@
+{
+ "session_id": "0f0c0536-ea30-445a-9055-8f90cd74718c",
+ "transcript_path": "C:\\Users\\dev\\.claude\\projects\\C--repo\\0f0c0536-ea30-445a-9055-8f90cd74718c.jsonl",
+ "cwd": "C:\\repo",
+ "scratchpad_dir": "C:\\Users\\dev\\AppData\\Local\\Temp\\claude\\3b540e3e99c34d9c\\0f0c0536-ea30-445a-9055-8f90cd74718c\\scratchpad",
+ "prompt_id": "f14d0def-9b80-4fa3-9e57-d1fb21c2ea26",
+ "permission_mode": "acceptEdits",
+ "effort": {
+  "level": "medium"
+ },
+ "hook_event_name": "PostToolUse",
+ "tool_name": "Edit",
+ "tool_input": {
+  "file_path": "C:\\repo\\hello.py",
+  "old_string": "    return 'hi'",
+  "new_string": "    return 'hello'",
+  "replace_all": false
+ },
+ "tool_response": {
+  "filePath": "C:\\repo\\hello.py",
+  "oldString": "    return 'hi'",
+  "newString": "    return 'hello'",
+  "originalFile": "def greet():\n    return 'hi'\n\nprint(greet())\n",
+  "structuredPatch": [
+   {
+    "oldStart": 1,
+    "oldLines": 4,
+    "newStart": 1,
+    "newLines": 4,
+    "lines": [
+     " def greet():",
+     "-    return 'hi'",
+     "+    return 'hello'",
+     " ",
+     " print(greet())"
+    ]
+   }
+  ],
+  "userModified": false,
+  "replaceAll": false
+ },
+ "tool_use_id": "toolu_01Dypde64v35BU1mfxjW4gNG",
+ "duration_ms": 9
+}
