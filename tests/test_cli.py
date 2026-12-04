@@ -57,6 +57,15 @@ def test_decide_assigns_ids_and_validates(repo, capsys):
               "--reason", "r", "--confidence", "high", "--reversible", "easy"])  # one option only
 
 
+def test_choice_may_be_full_option_text(repo, capsys):
+    main(["start", "--task", "t"])
+    assert main(["decide", "--title", "t", "--context", "c", "--option", "TTL dict: a few lines",
+                 "--option", "lru_cache: no TTL", "--choice", "TTL dict: a few lines", "--reason", "r",
+                 "--confidence", "high", "--reversible", "easy"]) == 0
+    store = Store(repo)
+    assert store.read(store.current(), "decisions.jsonl")[0]["choice"] == "TTL dict"
+
+
 def test_reconstructed_label(repo, capsys):
     main(["start", "--task", "t"])
     decide("--reconstructed")
@@ -75,6 +84,12 @@ def test_note(repo):
 def test_decide_without_session_fails(repo):
     with pytest.raises(SystemExit):
         decide()
+
+
+def test_session_start_nudges_skill(repo, monkeypatch, capsys):
+    out = run_hook(hook_payload("session_start", repo), monkeypatch, capsys)
+    assert "readback skill" in out
+    assert run_hook(hook_payload("prompt", repo), monkeypatch, capsys) == ""  # other hooks stay silent
 
 
 def test_hook_session_is_claimed_by_start(repo, monkeypatch, capsys):

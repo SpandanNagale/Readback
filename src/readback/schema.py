@@ -40,7 +40,8 @@ class Decision:
         if len(self.options) < 2:
             raise ValueError("a decision needs at least two options, including the one chosen")
         if self.choice not in [o.name for o in self.options]:
-            raise ValueError(f"choice {self.choice!r} is not one of the options")
+            names = ", ".join(repr(o.name) for o in self.options)
+            raise ValueError(f"choice {self.choice!r} must equal one option name: {names}")
         for name, value, allowed in (("confidence", self.confidence, CONFIDENCE),
                                      ("reversible", self.reversible, REVERSIBLE),
                                      ("logged", self.logged, LOGGED)):

@@ -15,6 +15,9 @@ STOP_REMINDER = (
     "readback: files changed in this session but its DEBRIEF.md is not written yet. "
     "If the task is done, write it now as the readback skill describes; "
     "if not, or no debrief is wanted, say so in one line and stop.")
+# SessionStart stdout becomes context in Claude Code; this is the only text readback adds up front.
+START_NUDGE = ("readback is on in this repo: before your first edit on any code-changing task, "
+               "load the readback skill and log each design decision live with `readback decide`.")
 
 
 def _store(args) -> Store:
@@ -49,11 +52,14 @@ def cmd_decide(args) -> int:
     sid = _session(store)
     from .schema import Decision
 
+    options = [_split_option(o) for o in args.option]
+    choice = args.choice.strip()
+    for raw, o in zip(args.option, options):  # accept the full "Name: trade-off" text as the choice
+        if choice == raw.strip():
+            choice = o["name"]
     try:
         d = Decision(
-            title=args.title, context=args.context,
-            options=[_split_option(o) for o in args.option],
-            choice=args.choice, reason=args.reason, confidence=args.confidence,
+            title=args.title, context=args.context, options=options, choice=choice, reason=args.reason, confidence=args.confidence,
             reversible=args.reversible, files=args.file or [],
             logged="reconstructed" if args.reconstructed else "live",
             supersedes=args.supersedes)
@@ -108,6 +114,8 @@ def cmd_log(args) -> int:
         event = claude_code.to_event(payload, root)
         if event is not None:
             store.append_event(sid, event)
+        if payload.get("hook_event_name") == "SessionStart":
+            print(START_NUDGE)
     except Exception:  # noqa: BLE001 - a logging hook must never break the session
         try:
             base = (root or Path.cwd()) / ".readback"
