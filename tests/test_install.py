@@ -41,3 +41,14 @@ def test_invalid_settings_left_untouched(repo, tmp_path):
     with pytest.raises(SystemExit, match="Nothing was changed"):
         install(repo, tmp_path)
     assert json.loads(settings.read_text()) == {"hooks": {"Stop": "oops"}}
+
+
+def test_dry_run_changes_nothing_and_real_run_backs_up(repo, tmp_path, capsys):
+    settings = repo / ".claude" / "settings.local.json"
+    settings.parent.mkdir()
+    settings.write_text('{"model": "x"}')
+    main(["install", "--agent", "claude-code", "--dry-run", "--home", str(tmp_path / "home")])
+    assert "would add" in capsys.readouterr().out
+    assert settings.read_text() == '{"model": "x"}' and not (tmp_path / "home").exists()
+    install(repo, tmp_path)
+    assert (repo / ".claude" / "settings.local.json.bak").read_text() == '{"model": "x"}'

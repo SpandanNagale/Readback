@@ -105,8 +105,10 @@ def cmd_install(args) -> int:
     from .install import install_claude_code
 
     root = find_root(args.root or Path.cwd())
-    for line in install_claude_code(root, Path(args.home) if args.home else Path.home()):
+    for line in install_claude_code(root, Path(args.home) if args.home else Path.home(), args.dry_run):
         print(line)
+    if args.dry_run:
+        return 0
     print("Restart Claude Code in this repo; readback starts logging on the next session.")
     return 0
 
@@ -173,6 +175,7 @@ def build_parser():
     s = sub.add_parser("install", help="install the skill and merge the hooks into this repo's settings")
     s.add_argument("--agent", choices=ADAPTERS, required=True)
     s.add_argument("--root", help="repo root (default: nearest git root above the current directory)")
+    s.add_argument("--dry-run", action="store_true", help="print what would change, change nothing")
     s.add_argument("--home", help=argparse.SUPPRESS)
     s.set_defaults(func=cmd_install)
 
