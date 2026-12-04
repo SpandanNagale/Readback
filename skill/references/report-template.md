@@ -1,9 +1,12 @@
 # DEBRIEF.md template
 
-Copy everything below the line into `DEBRIEF.md`. Keep only the sections your
-depth level includes (shown in each heading's comment), keep their numbers so
-readers can tell what was left out, and delete every `<!-- -->` comment once
-the section is filled.
+`readback report` builds DEBRIEF.md for you with the facts filled in and
+`<!-- agent: -->` placeholders for the rest; use this file as the guide to
+what each section should look like when filled. If `readback report` is
+unavailable, copy everything below the line into `DEBRIEF.md` instead, keep
+only the sections your depth level includes (shown in each heading's comment),
+keep their numbers so readers can tell what was left out, and delete every
+`<!-- -->` comment once the section is filled.
 
 Rules that apply to every section:
 

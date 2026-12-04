@@ -147,6 +147,7 @@ def test_planted_secrets_never_reach_disk(repo, monkeypatch, capsys):
           "--choice", "Env var", "--reason", f"password: {secrets['hex_api_key']}",
           "--confidence", "low", "--reversible", "hard"])
     main(["note", "risk", blob])
+    main(["report"])
     on_disk = all_text_under(repo / ".readback")
     leaked = [k for k, v in secrets.items() if v in on_disk]
     assert leaked == []

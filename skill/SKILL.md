@@ -121,27 +121,10 @@ Do this when the task is done, before your final reply. If you stop early
 (blocked, out of scope, user interrupted), still write it and say so in the
 TL;DR.
 
-### Gather facts from tools, not memory
+### Reconcile before building
 
-Run these and use their output for every number in the report:
-
-- `session.json` in the session folder: `started`, `base_commit`,
-  `already_dirty`, `depth`; `decisions.jsonl` and `notes.jsonl` for sections
-  6 to 9; `events.jsonl` (if hooks are on) for the commands and tests that ran;
-- `git diff --stat <base_commit>` and `git diff --numstat <base_commit>` for
-  changed tracked files and line counts;
-- `git status --porcelain` for new untracked files (count their lines with
-  `wc -l` or by reading them);
-- exclude anything in `already_dirty` and the `.readback/` folder itself;
-- tests: only report tests you actually ran this session, with their real
-  result. If you ran none, say "no tests run";
-- end time: run `date` when you start writing DEBRIEF.md and use that as
-  "ended", not the timestamp of your last log entry.
-
-### Reconcile before writing
-
-1. For every changed file, check that a decision covers why it changed. If a
-   meaningful reason exists that was never logged, log it now with
+1. For every file you changed, check that a decision covers why it changed.
+   If a meaningful reason exists that was never logged, log it now with
    `readback decide --reconstructed`. Do not hide the gap.
 2. Do not fill gaps you cannot honestly explain. If you do not know why
    something was done (for example, it was in `already_dirty`), say so.
@@ -152,11 +135,19 @@ Run these and use their output for every number in the report:
    if it is in scope; otherwise list it under section 8 with its path and
    line.
 
-### Write it
+### Build the scaffold
 
-Create `DEBRIEF.md` in the session folder from
-`references/report-template.md`, including only the sections your depth
-level calls for:
+```bash
+readback report            # add --depth quick|standard|deep to override the session's depth
+```
+
+It writes `timeline.md` and `DEBRIEF.md` in the session folder, with every
+fact already filled in from `session.json`, the logs and git: session facts,
+one change-map row per changed file (status, line counts, linked decision
+IDs), every decision record with its options and label, your notes, the test
+commands that ran with their exit codes, and the undo commands. Files in
+`already_dirty` and `.readback/` are left out. It includes only the sections
+your depth calls for:
 
 | Depth | Sections | Use it for |
 | ----- | -------- | --------- |
@@ -164,10 +155,27 @@ level calls for:
 | standard (default) | 1 to 12 | Normal features and refactors |
 | deep | All 14, plus walkthroughs of every changed function | Big features, unfamiliar code, learning, interview prep |
 
-Sections: 1 TL;DR · 2 Session facts · 3 Change map · 4 Flow diagram ·
-5 Key function walkthroughs · 6 Decision records · 7 Assumptions ·
-8 Not done and known gaps · 9 Risks · 10 How to verify · 11 How to undo ·
-12 Reading order · 13 Glossary · 14 Check your understanding.
+If you log another decision afterwards, rebuild with `readback report --force`
+before filling anything (it overwrites DEBRIEF.md).
+
+### Fill the placeholders
+
+Replace every `<!-- agent: ... -->` comment in DEBRIEF.md with your text:
+TL;DR, what and why per change-map row, one `Estimate:` per rejected option,
+flow diagram, walkthroughs, assumptions, gaps, risks, verify and undo
+details, reading order (and glossary and quiz at deep). Write "None." where a
+section has nothing to say. `references/report-template.md` shows the shape
+of each section; `references/walkthrough-guide.md` how to explain a function.
+
+- Do not change the facts the script wrote. If one looks wrong, say so in
+  section 8 rather than editing it.
+- "Decisions: none logged" on a change-map row means no logged decision
+  names that file; cite one that covers it, or log a reconstructed one and
+  rebuild.
+- Tests: only report tests that actually ran. The scaffold lists them; do not
+  add results you did not see.
+- When done, no `<!-- agent:` placeholder may remain: the Stop hook keeps
+  reminding you while one does.
 
 ### Rules the report must follow
 
@@ -187,8 +195,10 @@ Sections: 1 TL;DR · 2 Session facts · 3 Change map · 4 Flow diagram ·
    exactly, with the path and line range. Never retype code from memory. Leave
    out any line containing a secret.
 6. **TL;DR comes first** so a quick reader can stop there.
-7. **Facts come from commands.** Line counts, file lists and test results
-   come from the tools in "Gather facts", never from recollection.
+7. **Facts come from the scaffold.** Line counts, file lists and test
+   results come from `readback report` (or, if it is unavailable, from
+   `git diff --numstat <base_commit>`, `git status --porcelain` and the
+   logs), never from recollection.
 
 ### Hand it over
 

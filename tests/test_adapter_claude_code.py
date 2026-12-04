@@ -62,3 +62,18 @@ def test_unknown_tool_skipped():
     p = load_fixture("read")
     p["tool_name"] = "Grep"
     assert to_event(p, ROOT) is None
+
+
+@pytest.mark.parametrize("cmd, expected", [
+    ("pytest -q", True),
+    ("cd /r && venv/Scripts/python.exe -m pytest tests", True),
+    ("CI=1 npx jest --ci", True),
+    ('cat > t.py <<EOF\nx\nEOF\npython -m pytest -q tests', True),
+    ("./gradlew test", True),
+    ('python -c "open(\'DEBRIEF.md\').read().replace(\'pytest\', \'\')"', False),
+    ("grep -r pytest .", False),
+    ("pip install pytest", False),
+])
+def test_test_command_detection(cmd, expected):
+    from readback.adapters.claude_code import is_test
+    assert is_test(cmd) is expected

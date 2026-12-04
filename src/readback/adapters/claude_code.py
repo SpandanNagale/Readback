@@ -15,9 +15,17 @@ MAX_DETAIL = 2048
 EDIT_TOOLS = {"Edit", "MultiEdit", "Write", "NotebookEdit"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
 SUBAGENT_TOOLS = {"Task", "Agent"}
+# A test runner at the start of one step of a compound command, after optional env vars and a
+# launcher (python -m, npx, uv run...). Anchoring keeps `python -c "...pytest..."` from counting.
 TEST_CMD = re.compile(
-    r"\b(pytest|py\.test|unittest|(?:npm|yarn|pnpm|bun)\s+(?:run\s+)?test|go\s+test|cargo\s+test"
-    r"|mvn\s+test|gradle\w*\s+test|jest|vitest|rspec|phpunit|dotnet\s+test|tox|nox)\b")
+    r"^(?:\w+=\S*\s+)*(?:\S*python[\d.]*(?:\.exe)?\s+-m\s+|npx\s+|uv\s+run\s+|poetry\s+run\s+|pipenv\s+run\s+)?"
+    r"(?:\S*/)?(pytest|py\.test|unittest|(?:npm|yarn|pnpm|bun)\s+(?:run\s+)?test|go\s+test|cargo\s+test"
+    r"|mvn\s+test|\S*gradle\w*\s+test|jest|vitest|rspec|phpunit|dotnet\s+test|tox|nox)\b")
+STEPS = re.compile(r"&&|\|\||;|\||\n")
+
+
+def is_test(cmd: str) -> bool:
+    return any(TEST_CMD.match(step.strip()) for step in STEPS.split(cmd or ""))
 EXIT_CODE = re.compile(r"Exit code (-?\d+)")
 
 
@@ -72,7 +80,7 @@ def to_event(payload: dict, root: Path) -> Optional[dict]:
         if failed:
             m = EXIT_CODE.search(payload.get("error") or "")
             exit_code = int(m.group(1)) if m else None
-        etype = "test_run" if TEST_CMD.search(cmd) else "shell"
+        etype = "test_run" if is_test(cmd) else "shell"
         if failed and exit_code is None:
             etype = "error"
         return event(etype, detail=_truncate(cmd), exit_code=exit_code, **common)

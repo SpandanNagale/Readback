@@ -1,4 +1,4 @@
-"""readback command line: start, log, decide, note."""
+"""readback command line: install, start, log, decide, note, report."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 from . import __version__
 from .redact import redact
 from .events import now
-from .store import EVENTS, Store, find_root
+from .store import EVENTS, PLACEHOLDER, Store, find_root
 
 ADAPTERS = ("claude-code",)
 STOP_REMINDER = (
@@ -83,11 +83,42 @@ def cmd_note(args) -> int:
     return 0
 
 
+def cmd_report(args) -> int:
+    store = _store(args)
+    sid = args.session or _session(store)
+    if not store.session_dir(sid).is_dir():
+        raise SystemExit(f"readback: no session {sid}")
+    from .report import build
+
+    tl, db, wrote = build(store, sid, depth=args.depth, force=args.force)
+    print(tl.as_posix())
+    print(db.as_posix())
+    if wrote:
+        n = db.read_text(encoding="utf-8").count(PLACEHOLDER)
+        print(f"{n} placeholders to fill in DEBRIEF.md", file=sys.stderr)
+    else:
+        print("DEBRIEF.md exists, left as is; pass --force to rebuild it (its text is lost)", file=sys.stderr)
+    return 0
+
+
+def cmd_install(args) -> int:
+    from .install import install_claude_code
+
+    root = find_root(args.root or Path.cwd())
+    for line in install_claude_code(root, Path(args.home) if args.home else Path.home()):
+        print(line)
+    print("Restart Claude Code in this repo; readback starts logging on the next session.")
+    return 0
+
+
 def _stop_reminder(store: Store, sid: str, payload: dict) -> None:
     """Block the first stop of a session that edited files without writing DEBRIEF.md."""
     d = store.session_dir(sid)
     marker = d / ".stop-reminded"
-    if payload.get("stop_hook_active") or marker.exists() or (d / "DEBRIEF.md").exists():
+    debrief = d / "DEBRIEF.md"
+    if payload.get("stop_hook_active") or marker.exists():
+        return
+    if debrief.exists() and PLACEHOLDER not in debrief.read_text(encoding="utf-8", errors="ignore"):
         return
     if not any(e.get("type") in ("file_edit", "file_create") for e in store.read(sid, EVENTS)):
         return
@@ -139,6 +170,12 @@ def build_parser():
     p.add_argument("--version", action="version", version=f"readback {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    s = sub.add_parser("install", help="install the skill and merge the hooks into this repo's settings")
+    s.add_argument("--agent", choices=ADAPTERS, required=True)
+    s.add_argument("--root", help="repo root (default: nearest git root above the current directory)")
+    s.add_argument("--home", help=argparse.SUPPRESS)
+    s.set_defaults(func=cmd_install)
+
     s = sub.add_parser("start", help="open a session for a task (or claim the one a hook opened)")
     s.add_argument("--task", required=True, help="the user's request in one line, in their words")
     s.add_argument("--depth", choices=("quick", "standard", "deep"), default="standard")
@@ -173,6 +210,14 @@ def build_parser():
     s.add_argument("--file", action="append", help="related path; repeatable")
     s.add_argument("--root", help=argparse.SUPPRESS)
     s.set_defaults(func=cmd_note)
+
+    s = sub.add_parser("report", help="write timeline.md and the DEBRIEF.md scaffold for a session")
+    s.add_argument("--depth", choices=("quick", "standard", "deep"),
+                   help="sections to include (default: the session's depth)")
+    s.add_argument("--session", help="session ID (default: the current session)")
+    s.add_argument("--force", action="store_true", help="rebuild DEBRIEF.md even if it exists")
+    s.add_argument("--root", help=argparse.SUPPRESS)
+    s.set_defaults(func=cmd_report)
     return p
 
 

@@ -12,6 +12,7 @@ from .events import V, now
 
 DIR = ".readback"
 EVENTS, DECISIONS, NOTES, META = "events.jsonl", "decisions.jsonl", "notes.jsonl", "session.json"
+PLACEHOLDER = "<!-- agent:"  # report.py writes these into DEBRIEF.md for the agent to replace
 
 
 def find_root(start) -> Path:
@@ -108,17 +109,17 @@ class Store:
                                                      "task": redact_obj(task)[0]})
         return sid
 
-    def ensure_gitignore(self) -> bool:
-        """Add `.readback/` to .gitignore in a git repo. Returns True if it added the line."""
+    def ensure_gitignore(self, entry: str = ".readback/") -> bool:
+        """Add `entry` to .gitignore in a git repo. Returns True if it added the line."""
         if not (self.root / ".git").exists():
             return False
         gi = self.root / ".gitignore"
         text = gi.read_text(encoding="utf-8") if gi.exists() else ""
-        if any(line.strip() in (".readback/", ".readback", "/.readback/") for line in text.splitlines()):
+        if any(line.strip().strip("/") == entry.strip("/") for line in text.splitlines()):
             return False
         sep = "" if text == "" or text.endswith("\n") else "\n"
         with open(gi, "a", encoding="utf-8", newline="\n") as f:
-            f.write(f"{sep}.readback/\n")
+            f.write(f"{sep}{entry}\n")
         return True
 
     # --- appends --------------------------------------------------------------
