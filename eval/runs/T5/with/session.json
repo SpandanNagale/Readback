@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "session": "rb-20261204-1109-rir",
+ "started": "2026-12-04T11:09:51+05:30",
+ "agent": "claude-code",
+ "model": "claude-opus-5-5",
+ "base_commit": "6bf30904a012caf8638f3387bf3dd4c3902a88d2",
+ "already_dirty": [
+  ".gitignore"
+ ],
+ "depth": "standard",
+ "task": "Switch resume PDF parsing from deprecated PyPDF2 to pypdf, update requirements.txt, keep behaviour, add a test for PDF text extraction",
+ "claude_session": "908ae141-345f-4c2f-9984-6e66431193b0"
+}

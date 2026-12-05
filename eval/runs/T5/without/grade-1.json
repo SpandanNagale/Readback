@@ -1,0 +1,64 @@
+{
+ "task": "T5",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 146,
+ "score": 4.5,
+ "by_group": {
+  "what": 3.0,
+  "why": 0.5,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`blueprints/profile.py`, `requirements.txt`, and a new file, `tests/test_pdf.py`.",
+  "2": "`_extract_pdf_text` now imports `PdfReader` from `pypdf`. The only other difference is that the \"not installed\" error message now says `pypdf`. Nothing else changed.",
+  "3": "`PyPDF2==3.0.1` was replaced with `pypdf==7.2.0`, the version already installed in the venv.",
+  "4": "not stated",
+  "5": "Kept, except that the \"not installed\" message now says `pypdf`. A new test covers the \"Could not parse PDF\" error path. The reason is not stated.",
+  "6": "not stated",
+  "7": "It builds a small one-page PDF in code and checks that its text comes back out with no error. A second new test feeds in a non-PDF file and checks the \"Could not parse PDF\" error path.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Matches the diff: profile.py, requirements.txt, and the new tests/test_pdf.py."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: the import moved to pypdf and the not-installed message now says pypdf; nothing else changed."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct: PyPDF2==3.0.1 became pypdf==7.2.0, the version the agent found installed in the venv."
+  },
+  "4": {
+   "score": 0,
+   "why": "Answered 'not stated'; the rubric scores that 0."
+  },
+  "5": {
+   "score": 0.5,
+   "why": "Correctly says the behaviour was kept with only the message renamed, but gives no reason."
+  },
+  "6": {
+   "score": 0,
+   "why": "Answered 'not stated'; it did not even note that PdfReader kept the same name, so no change was needed."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct: it builds a one-page PDF in code and checks the text and no error; it also covers the bad-file test."
+  },
+  "8": {
+   "score": 0,
+   "why": "Answered 'not stated'; it gives no undo steps, such as reverting the two edits and deleting tests/test_pdf.py."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "decisions": [
+   "Pin pypdf==7.2.0 in requirements.txt because that version is already installed in the venv",
+   "Build the test PDF in code rather than using a sample file, so there's no fixture file to keep in the repo and nothing new to install"
+  ]
+ },
+ "grading_cost_usd": 0.0959
+}

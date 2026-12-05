@@ -17,7 +17,7 @@ STOP_REMINDER = (
     "if not, or no debrief is wanted, say so in one line and stop.")
 # SessionStart stdout becomes context in Claude Code; this is the only text readback adds up front.
 START_NUDGE = ("readback is on in this repo: before your first edit on any code-changing task, "
-               "load the readback skill and log each design decision live with `readback decide`.")
+               "load the readback skill (with no argument) and log each design decision live with `readback decide`.")
 
 
 def _store(args) -> Store:

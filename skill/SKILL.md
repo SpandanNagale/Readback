@@ -1,6 +1,6 @@
 ---
 name: readback
-description: Keeps an honest record of a coding session so the developer understands the code they ship. Logs each design decision with its reason and rejected options at the moment it is made, then writes DEBRIEF.md at the end. Use at the start of any task that will change code (feature, bug fix, refactor, new module, dependency or config change), and whenever the user asks for a readback, debrief, decision log, or an explanation of what was built and why. Accepts a depth argument: quick, standard (default) or deep. Do not use for questions or reviews that change no files.
+description: Keeps an honest record of a coding session so the developer understands the code they ship. Logs each design decision with its reason and rejected options at the moment it is made, then writes DEBRIEF.md at the end. Use at the start of any task that will change code (feature, bug fix, refactor, new module, dependency or config change), and whenever the user asks for a readback, debrief, decision log, or an explanation of what was built and why. The user may pass a depth (/readback quick|standard|deep); when you load it yourself, pass no argument, which means standard. Do not use for questions or reviews that change no files.
 ---
 
 # readback
@@ -35,8 +35,9 @@ if it says it added the `.gitignore` line, mention that in your first reply.
 DEBRIEF.md goes in that folder, so it is ignored too; the user can copy it out
 to commit it.
 
-Depth comes from the argument (`quick`, `standard`, `deep`). With none given,
-use `standard`. If the user asks for a different depth mid-session, use that
+Depth is the user's choice, never yours. Use the depth from the argument
+(`/readback quick|standard|deep`); with none given, use `standard`, even for a
+one-line fix. If the user asks for a different depth mid-session, use that
 depth for the report; it never changes the live logging.
 
 ## 2. Log decisions live
@@ -138,7 +139,7 @@ TL;DR.
 ### Build the scaffold
 
 ```bash
-readback report            # add --depth quick|standard|deep to override the session's depth
+readback report            # uses the session's depth; pass --depth only if the user asked for another
 ```
 
 It writes `timeline.md` and `DEBRIEF.md` in the session folder, with every

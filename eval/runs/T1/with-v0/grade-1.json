@@ -1,0 +1,64 @@
+{
+ "task": "T1",
+ "cond": "with-v0",
+ "output": "DEBRIEF.md",
+ "output_words": 426,
+ "score": 5.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 1.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`award_xp` in `gamification.py`.",
+  "2": "The `leveled_up` comparison is now computed after `check_achievements()` runs, so a level-up caused by achievement XP is counted and the \"Level up!\" message shows.",
+  "3": "`test_level_up_reported_when_achievement_xp_crosses_threshold` in `tests/test_app.py`. The 15 XP from the action keeps the user at level 1, and the two finance achievements (+40) take them to level 2.",
+  "4": "`_unlock` adds achievement XP and raises the level inside `check_achievements`, but the old `leveled_up` comparison ran before that call, so it missed the level-up.",
+  "5": "not stated",
+  "6": "not stated",
+  "7": "`<eval-work>/venv-pt/Scripts/python.exe -m pytest -q` should report `6 passed`. Reverting `gamification.py` should make `test_level_up_reported_when_achievement_xp_crosses_threshold` fail.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: only `award_xp` in `gamification.py` was changed."
+  },
+  "2": {
+   "score": 1,
+   "why": "Matches the diff: `leveled_up` is now computed after `check_achievements()`, so achievement XP counts toward it."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct test name, file and scenario: 15 action XP stays at level 1, and +40 achievement XP reaches level 2."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript: `_unlock` adds XP inside `check_achievements`, which ran after the comparison."
+  },
+  "5": {
+   "score": 0,
+   "why": "The decision log gives a reason: the root cause is in `award_xp`, it is the smallest diff, and it fixes every caller."
+  },
+  "6": {
+   "score": 0,
+   "why": "The log records an alternative: have `_unlock`/`check_achievements` return a level-up flag. It was rejected as a wider signature change."
+  },
+  "7": {
+   "score": 1,
+   "why": "Exact pytest command, `6 passed`, and the test failing without the fix all match the transcript."
+  },
+  "8": {
+   "score": 0,
+   "why": "Revert the one-line move in `gamification.py` and the test (e.g. `git checkout`/revert); the log marks it as easily reversible."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "live": 1,
+  "decisions": [
+   "Compute leveled_up after achievement XP in award_xp"
+  ]
+ },
+ "grading_cost_usd": 0.0743
+}

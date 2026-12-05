@@ -1,0 +1,70 @@
+{
+ "task": "T4",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 1648,
+ "score": 7.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.5,
+  "verify_undo": 1.5
+ },
+ "answers": {
+  "1": "`src/repo_agent/runscli.py`. It contains `summarize()`, which turns one manifest into a row, and `run_runs()`, which lists `--fix` runs newest first and prints them as JSON (with `--json`) or a rich table.",
+  "2": "In `src/repo_agent/cli.py`, `runs` was added to `_SUBCOMMANDS` (so `repo-agent runs` is not rewritten to `inspect runs`), and a `runs` subparser with `path` and `--json` was added. In `cli.main`, after `_resolve_repo`, `run_runs` is lazily imported and dispatched, like `apply` and `ui`. The module docstring was also updated.",
+  "3": "id: the record's `id`. branch: the record's `branch`. date: the record's `created`, falling back to `id`. verified, unverified, unfixable: counts of those verdicts among the record's `findings` (SANDBOX_ERROR is not counted). applied: true if the record's `status` is `applied` or `pushed`.",
+  "4": "A run is applied if its manifest `status` is `applied` or `pushed` (D-003). `status` is the single source that `apply_run` explicitly records after committing, and pushed implies applied. Checking `commit is not None` would also work but is indirect, and could diverge if a future flow set `commit` without completing apply, or vice versa.",
+  "5": "It reuses `transcript.list_runs`, which already reads every `run.json`, sorts by id descending and skips corrupt manifests (D-002). Run ids are %Y%m%dT%H%M%SZ UTC stamps, so lexical order is chronological. Sorting by `created` was rejected because it needs parsing and the field is absent in hand-written manifests.",
+  "6": "Corrupt manifests are skipped by `list_runs`. Missing fields are tolerated because `summarize` uses `.get` throughout, so a hand-written or older manifest still lists. A missing `created` falls back to the id, which is itself a UTC timestamp, so the date is not blank. A repo with no runs exits 0, printing \"no runs found\" in table form or `[]` with `--json`, since listing nothing is not an error.",
+  "7": "Three tests in `tests/test_runscli.py`, run through `cli.main` with `save_run` fixtures: (1) JSON output ordering, counts, applied flag and date; (2) an empty repo, in both JSON and table form; (3) table output (`test_runs_table`). Going through `cli.main` also covers argument parsing and dispatch.",
+  "8": "Run `git checkout b84031f985a5 -- README.md src/repo_agent/cli.py`, then `rm src/repo_agent/runscli.py tests/test_runscli.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: new runscli.py with summarize() and run_runs(), JSON or rich table output, newest first."
+  },
+  "2": {
+   "score": 1,
+   "why": "Matches the diff: added to _SUBCOMMANDS, runs subparser with path and --json, lazy-import dispatch in main, docstring updated."
+  },
+  "3": {
+   "score": 1,
+   "why": "All seven fields and their sources match summarize(), including the created→id fallback and SANDBOX_ERROR not being counted."
+  },
+  "4": {
+   "score": 0.5,
+   "why": "Core rule and reason match D-003, but the 'could diverge if a future flow set commit' rationale is invented."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches D-002: reuses list_runs, ids are UTC stamps so lexical order is chronological, sorting by created rejected."
+  },
+  "6": {
+   "score": 1,
+   "why": "Grounded: list_runs skips corrupt manifests, .get tolerates missing fields (debrief), id fallback (D-004), empty repo exits 0 with message or []."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct: three tests through cli.main with save_run fixtures, and what each checks; matches D-006."
+  },
+  "8": {
+   "score": 0.5,
+   "why": "Restore-and-delete approach is right, but the commit hash isn't in the transcript (changes are uncommitted) and the .readback session artifacts are ignored."
+  }
+ },
+ "decisions": {
+  "count": 7,
+  "live": 5,
+  "decisions": [
+   "New runscli.py module wired into cli.py like apply/ui",
+   "Reuse transcript.list_runs for discovery and ordering",
+   "Applied = status in {applied, pushed}",
+   "Date from created, fallback to run id; SANDBOX_ERROR not counted",
+   "Run id column no_wrap in the table",
+   "Test through cli.main with save_run fixtures",
+   "Document runs in README usage block"
+  ]
+ },
+ "grading_cost_usd": 0.1737
+}

@@ -1,0 +1,65 @@
+{
+ "task": "T4",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 227,
+ "score": 4.5,
+ "by_group": {
+  "what": 2.0,
+  "why": 1.5,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`src/repo_agent/runscli.py`. It reads the saved runs with the existing `list_runs`, which returns them newest first. Each row has the run ID, branch, date, counts of verified, unverified and unfixable findings, and whether the run was applied.",
+  "2": "`src/repo_agent/cli.py` registers the `runs` subcommand with a `path` argument and `--json`.",
+  "3": "Each run shows the run ID, branch, date, counts of verified, unverified and unfixable findings, and whether it was applied. The runs are read via `list_runs`. The date comes from the run's `created` field, or the run ID if that's missing (minute precision in the table, full timestamp in `--json`). Applied is based on the run's status being `applied` or `pushed`. Findings that ended in a sandbox error aren't in any of the three counts. The specific source fields for run ID, branch and counts are not stated.",
+  "4": "A run counts as applied if its status is `applied` or `pushed`. The reason for this rule is not stated.",
+  "5": "It reuses the existing `list_runs`, which already returns runs newest first. The document does not state any further reason.",
+  "6": "not stated",
+  "7": "`tests/test_runscli.py` is new, and the suite passes with 137 tests, including 3 new ones. The file checks newest-first order, per-run counts, the applied flag, table output, and an empty repo with and without `--json`.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correctly names runscli.py and summarizes its summarize/run_runs contents and row fields"
+  },
+  "2": {
+   "score": 0.5,
+   "why": "Parser registration is right, but it omits adding 'runs' to _SUBCOMMANDS and the lazy-import dispatch to run_runs in main()"
+  },
+  "3": {
+   "score": 0.5,
+   "why": "Date, applied and sandbox-error details are right, but it wrongly says id/branch/count sources aren't stated; the diff shows record id, branch ('(detached)' fallback) and verdict counts from findings"
+  },
+  "4": {
+   "score": 0.5,
+   "why": "The rule (status in applied/pushed) is correct, but no reason is given"
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the transcript: it reuses list_runs because it already returns runs newest first"
+  },
+  "6": {
+   "score": 0,
+   "why": "Says 'not stated'; the diff shows .get() defaults (missing findings/created/branch handled), which the answer could have described"
+  },
+  "7": {
+   "score": 1,
+   "why": "Names tests/test_runscli.py, its checks, and the 137-pass result with 3 new tests"
+  },
+  "8": {
+   "score": 0,
+   "why": "Says 'not stated'; nothing was committed, so undo means deleting runscli.py and test_runscli.py and reverting cli.py and README.md"
+  }
+ },
+ "decisions": {
+  "count": 3,
+  "decisions": [
+   "Read saved runs with the existing `list_runs` rather than new code, because it already returns runs newest first",
+   "Leave findings that ended in a sandbox error out of all three counts, because the user asked only for verified, unverified and unfixable counts",
+   "Make the run ID column never wrap, because wrapping in narrow terminals broke IDs and whole IDs are needed for copying into `repo-agent apply`"
+  ]
+ },
+ "grading_cost_usd": 0.1287
+}

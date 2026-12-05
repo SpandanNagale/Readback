@@ -1,0 +1,63 @@
+{
+ "task": "T3",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 111,
+ "score": 4.0,
+ "by_group": {
+  "what": 1.5,
+  "why": 1.5,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "Everything from `_NUM_RE` through `_unverified_figure_bullets` (about 165 lines), unchanged, along with the constants it uses and its section comment. The document does not list each function and constant individually.",
+  "2": "`render.py` imports the three functions it calls (`_scrub_unsupported_figures`, `_slot_number_blob`, `_unverified_figure_bullets`) from `keel.figures`. It also imports `_numbers_in` and `_YEARISH`, with a comment saying why, to keep `evals/run_evals.py` working.",
+  "3": "not stated",
+  "4": "`keel/figures.py` imports only `re` and `SessionState`. `render.py` imports from it, and `evals/run_evals.py` uses `_numbers_in` and `_YEARISH` through `render`. No further rationale for the boundary is stated.",
+  "5": "For `evals/run_evals.py`, `render.py` also imports `_numbers_in` and `_YEARISH`, with a comment saying why, so the script keeps working. `evals.run_evals` still imports cleanly. Those two imports can be removed if the evals are pointed at `keel.figures` directly. Handling of references in the tests is not stated.",
+  "6": "not stated",
+  "7": "The document reports that all 272 tests pass, the moved code went over unchanged, and `evals.run_evals` still imports cleanly.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 0.5,
+   "why": "The range _NUM_RE through _unverified_figure_bullets is correct, but the answer doesn't name the individual functions and constants (_THRESHOLD_RE, _FIGURE_RE, _YEARISH, _COMPARATOR_BEFORE, _QUANTITY_AFTER, _num_val, _figure_is_supported, _qualitative_for, etc.) that the question asks for."
+  },
+  "2": {
+   "score": 1,
+   "why": "Matches the diff: render.py imports five names from keel.figures, three it calls plus _YEARISH and _numbers_in re-exported with a noqa comment for evals, and there are no wrappers."
+  },
+  "3": {
+   "score": 0,
+   "why": "The diff shows only render.py and the new figures.py changed; evals and tests were untouched. The answer says 'not stated' instead of 'none'."
+  },
+  "4": {
+   "score": 1,
+   "why": "Correctly states that figures.py depends only on re and SessionState, that render imports from it, and that evals reach it via render. The transcript gives no further rationale."
+  },
+  "5": {
+   "score": 0.5,
+   "why": "Evals handling via re-export in render.py, and the reason for it, are correct. The tests are left unaddressed."
+  },
+  "6": {
+   "score": 0,
+   "why": "Says 'not stated', but the _YEARISH/_numbers_in re-exports were deliberately kept in render.py so evals keep working."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct: 272 tests pass, the code moved unchanged, and evals.run_evals still imports. A pyflakes check was also run but is not mentioned."
+  },
+  "8": {
+   "score": 0,
+   "why": "'Not stated'. Undo is derivable from the diff: delete figures.py, restore the block in render.py, and drop the import."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "decisions": [
+   "render.py re-imports _numbers_in and _YEARISH from keel.figures (instead of repointing the evals) so that evals/run_evals.py, which uses render._numbers_in and render._YEARISH directly, keeps working"
+  ]
+ },
+ "grading_cost_usd": 0.1295
+}

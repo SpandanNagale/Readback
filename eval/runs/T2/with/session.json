@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "session": "rb-20261204-1109-qi0",
+ "started": "2026-12-04T11:09:52+05:30",
+ "agent": "claude-code",
+ "model": "claude-opus-5-5",
+ "base_commit": "b84031f985a5e9fc24df87decadfa0ff35ea9f20",
+ "already_dirty": [
+  ".gitignore"
+ ],
+ "depth": "standard",
+ "task": "Add --min-severity to inspect",
+ "claude_session": "9c3c3d5c-0de1-463d-8ddb-747fd0f29e43"
+}

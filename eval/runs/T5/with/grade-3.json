@@ -1,0 +1,65 @@
+{
+ "task": "T5",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 901,
+ "score": 6.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`blueprints/profile.py` (modified) and `requirements.txt` (modified), with `tests/test_pdf_extract.py` added as a new test file.",
+  "2": "`_extract_pdf_text` now imports `PdfReader` from `pypdf` instead of `PyPDF2`, and the ImportError message changed from \"PyPDF2 is not installed.\" to \"pypdf is not installed.\" Only the import line and that message changed (+2 −2). It still returns `(text, None)` on success, or `(None, message)` on a missing library or parse failure.",
+  "3": "`PyPDF2==3.0.1` was replaced with `pypdf==7.2.0`, an exact pin matching the venv and the repo's pinning style.",
+  "4": "PyPDF2 is deprecated, and pypdf is its successor with the same PdfReader/pages/extract_text API, so behaviour is unchanged. Reasons for rejecting other libraries are not stated.",
+  "5": "Kept: it still returns `(None, message)` on a missing library or parse failure, and a non-PDF returns the `Could not parse PDF:` error. The only change is that the \"not installed\" message now names pypdf, which was assumed to count as keeping behaviour because it names the right package.",
+  "6": "No API difference mattered: pypdf keeps the same `PdfReader(path).pages[i].extract_text()` API as PyPDF2 3.x, so only the import (and the package name in the error message) changed.",
+  "7": "`_write_pdf` hand-writes a minimal one-page PDF 1.4 file (catalog, pages, page, content stream, Helvetica font, correct xref table) into `tmp_path`. The tests check that the expected text is extracted and that a non-PDF returns the `Could not parse PDF:` error.",
+  "8": "Run `git checkout 6bf30904a012 -- blueprints/profile.py requirements.txt`, then `rm tests/test_pdf_extract.py`. The document lists no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: profile.py and requirements.txt modified, tests/test_pdf_extract.py added."
+  },
+  "2": {
+   "score": 1,
+   "why": "Matches the diff: the import moved to pypdf, the ImportError message now names pypdf, and the return contract is unchanged."
+  },
+  "3": {
+   "score": 1,
+   "why": "PyPDF2==3.0.1 became pypdf==7.2.0, with the exact-pin and venv-match reasons from decision D-001."
+  },
+  "4": {
+   "score": 0.5,
+   "why": "The deprecated/successor/same-API reason is grounded, but it misses that the task itself asked for pypdf; other libraries were never considered."
+  },
+  "5": {
+   "score": 0.5,
+   "why": "Kept, with only the message wording changed, is correct, but the stated reasoning about the message change ('assumed to count…') has no basis in the transcript."
+  },
+  "6": {
+   "score": 1,
+   "why": "Correct: the same PdfReader/pages/extract_text API, so only the import and message changed."
+  },
+  "7": {
+   "score": 1,
+   "why": "Accurately describes the hand-built PDF in tmp_path and both assertions."
+  },
+  "8": {
+   "score": 0,
+   "why": "The commit hash 6bf30904a012 appears nowhere, and 'no side effects' is wrong: deployments need PyPDF2 reinstalled and .readback/ was created."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 2,
+  "decisions": [
+   "Pin pypdf==7.2.0 in place of PyPDF2",
+   "Build test PDF as hand-written bytes in the test"
+  ]
+ },
+ "grading_cost_usd": 0.1132
+}

@@ -1,0 +1,65 @@
+{
+ "task": "T2",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 841,
+ "score": 6.5,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.0,
+  "verify_undo": 1.5
+ },
+ "answers": {
+  "1": "`README.md`, `src/repo_agent/cli.py`, and `tests/test_cli.py` (the flag itself is in `src/repo_agent/cli.py`; README documents it and the test file covers it).",
+  "2": "Before rendering: `_run_inspect` in `cli.py` builds a filtered `shown` list and passes it to `render`/`to_json`.",
+  "3": "`Severity[args.min_severity.upper()]`: the name is uppercased and looked up in the `Severity` IntEnum. The argparse `choices` are derived from the enum, so an unknown level is a usage error.",
+  "4": "The flag is meant to be display-only, and the exit code computed from the unfiltered list satisfies the no-change requirement (D-001). In the code, the unfiltered `findings` list, not `shown`, feeds the `is_blocking` exit check (and `run_fix`).",
+  "5": "It gives a single filter point in the CLI before `render`/`to_json`, leaving exit code and `--fix` on the full list. The alternative of adding a `min_severity` parameter to `render` and `to_json` would change two signatures and duplicate the filtering.",
+  "6": "not stated",
+  "7": "5 tests in `tests/test_cli.py`: JSON filtering, rich output filtering, the default showing all findings, the exit code being unchanged, and a bad level being rejected.",
+  "8": "Run `git checkout b84031f985a5 -- README.md src/repo_agent/cli.py tests/test_cli.py`. No side effects need reversing."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Matches the diff: README.md, src/repo_agent/cli.py and tests/test_cli.py, with each file's role correct."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: `_run_inspect` builds `shown` before calling render/to_json, and the renderers are unchanged."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct: `Severity[args.min_severity.upper()]`, with argparse choices built from the enum so unknown levels are rejected."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the D-001 reasoning and the debrief: the unfiltered `findings` list feeds the is_blocking exit check and run_fix."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the logged decision: one filter point in the CLI, rather than adding a param to two signatures and duplicating the filter."
+  },
+  "6": {
+   "score": 0,
+   "why": "The default `info` is in the diff and the debrief (it shows all findings, which a test pins), but the answer says 'not stated'."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct: the five tests in tests/test_cli.py and what each one checks."
+  },
+  "8": {
+   "score": 0.5,
+   "why": "Restoring the three files is the right approach, but commit b84031f985a5 appears nowhere in the transcript, and the untracked .readback/ debrief directory is ignored."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 2,
+  "decisions": [
+   "Filter findings in cli._run_inspect, display-only",
+   "--fix still sees all findings"
+  ]
+ },
+ "grading_cost_usd": 0.1157
+}

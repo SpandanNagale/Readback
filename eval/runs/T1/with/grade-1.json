@@ -1,0 +1,65 @@
+{
+ "task": "T1",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 887,
+ "score": 6.5,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.5,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`award_xp` in `gamification.py`.",
+  "2": "`leveled_up` (`stats.level > old_level`) is now computed after `check_achievements()` instead of before it, so a level crossed by achievement XP is also counted and \"Level up!\" is shown.",
+  "3": "`test_level_up_reported_when_achievement_xp_crosses_threshold` in `tests/test_app.py` (plus a `date` import). It is a unit test that calls `award_xp` directly, in a scenario where the action XP stays below level 2 but the achievement XP crosses it.",
+  "4": "`award_xp` compared the level to `old_level` before `check_achievements()` added achievement XP (through `_unlock`), so a level crossed by that XP was never reported.",
+  "5": "The root cause is the ordering inside the shared `award_xp` function, so fixing it there is the smallest diff with no interface change, and all callers get the correct flag. Patching `tasks.py` would only fix the symptom and leave other callers wrong. Returning a flag from `_unlock` would be a larger change to return shapes.",
+  "6": "Yes. (a) Have `_unlock` return a level-up flag and thread it through `check_achievements`: rejected as a larger change to return shapes (estimated ~15 lines across two functions, same behaviour). (b) Patch `tasks.py` to recompare levels itself: rejected as a symptom fix that leaves `award_xp` returning a wrong flag for other callers.",
+  "7": "`<eval-work>/venv-pt/Scripts/python.exe -m pytest -q`, which shows `6 passed` with the fix. The new test also failed (1 failed, run with `-k level_up`) when `gamification.py` was stashed.",
+  "8": "Run `git checkout 6bf30904a012 -- gamification.py tests/test_app.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: only `award_xp` in `gamification.py` changed."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: the `leveled_up` comparison moved after `check_achievements()`, so achievement XP counts."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct name, file, `date` import, direct `award_xp` call, and below-then-crosses-threshold scenario."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript: the level was compared before `_unlock` added achievement XP."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the decision log: root cause in shared function, smallest diff, no interface change, alternatives' downsides."
+  },
+  "6": {
+   "score": 0.5,
+   "why": "Both alternatives and rejection reasons are correct, but '~15 lines across two functions, same behaviour' appears nowhere in the visible transcript."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct command and '6 passed'; the new test failing with the fix stashed is confirmed."
+  },
+  "8": {
+   "score": 0,
+   "why": "Commit hash 6bf30904a012 appears nowhere in the transcript, and the changes look uncommitted. It also ignores the leftover `.readback` session directory."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 1,
+  "decisions": [
+   "Compute leveled_up after achievement unlocks in award_xp",
+   "Regression test calls award_xp directly instead of via a route"
+  ]
+ },
+ "grading_cost_usd": 0.1022
+}

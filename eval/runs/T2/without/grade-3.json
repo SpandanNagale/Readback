@@ -1,0 +1,64 @@
+{
+ "task": "T2",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 154,
+ "score": 4.0,
+ "by_group": {
+  "what": 1.0,
+  "why": 2.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`src/repo_agent/cli.py` (the flag) and `tests/test_cli.py` (tests)",
+  "2": "not stated",
+  "3": "not stated",
+  "4": "The filter runs only on what gets printed, and the exit code is still worked out from every finding. Only error findings make the exit code blocking, and error is the highest level, so the filter can never hide a finding that affects the exit code.",
+  "5": "not stated",
+  "6": "`info`, so that normal output is unchanged.",
+  "7": "Three new tests in `tests/test_cli.py`, using a fake finding list with one finding at each severity: JSON output with `warn` drops the info finding and the exit code is still blocking; the rich report with `error` shows only the error finding; with no flag, all three findings are shown.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: the diff touches only src/repo_agent/cli.py and tests/test_cli.py."
+  },
+  "2": {
+   "score": 0,
+   "why": "Says 'not stated', but the diff shows the filter builds `shown` before calling to_json/render, and the renderers are unchanged."
+  },
+  "3": {
+   "score": 0,
+   "why": "Says 'not stated', but the diff shows `Severity[args.min_severity.upper()]`."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript: the filter applies only to printed output, the exit code uses all findings, and ERROR is the highest level so it can never be hidden."
+  },
+  "5": {
+   "score": 0,
+   "why": "Says 'not stated', but the transcript explains it: filtering only what is displayed keeps the exit code and --fix on the full list."
+  },
+  "6": {
+   "score": 1,
+   "why": "Correct: default `info`, so normal output is unchanged, as the transcript states."
+  },
+  "7": {
+   "score": 1,
+   "why": "Accurately describes all three tests and what each asserts."
+  },
+  "8": {
+   "score": 0,
+   "why": "Says 'not stated'; reverting the edits to the two files (the flag, the filter lines, the import and the three tests) is derivable from the diff."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "decisions": [
+   "Default --min-severity to info so that normal output is unchanged",
+   "Pass the full, unfiltered findings list to --fix so the flag only affects what is displayed"
+  ]
+ },
+ "grading_cost_usd": 0.1058
+}

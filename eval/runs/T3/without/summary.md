@@ -1,0 +1,5 @@
+I moved the unsupported-figure checking into a new `keel/figures.py`, and all 272 tests pass.
+
+- **What moved:** everything from `_NUM_RE` through `_unverified_figure_bullets` (about 165 lines) went over unchanged, along with the constants it uses and its section comment. `keel/figures.py` imports only `re` and `SessionState`.
+- **What `render.py` keeps:** it now imports the three functions it calls (`_scrub_unsupported_figures`, `_slot_number_blob`, `_unverified_figure_bullets`) from the new module.
+- **One addition you didn't ask for:** `evals/run_evals.py` uses `render._numbers_in` and `render._YEARISH` directly. So `render.py` also imports those two, with a comment saying why, to keep that script working. `evals.run_evals` still imports cleanly. If you'd rather point the evals at `keel.figures` directly, those two imports can be removed.

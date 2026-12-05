@@ -1,0 +1,64 @@
+{
+ "task": "T3",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 689,
+ "score": 7.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.0,
+  "verify_undo": 2.0
+ },
+ "answers": {
+  "1": "`_NUM_RE`, `_THRESHOLD_RE`, `_numbers_in`, `_slot_number_blob`, `_FIGURE_RE`, `_YEARISH`, `_COMPARATOR_BEFORE`, `_QUANTITY_AFTER`, `_num_val`, `_figure_is_supported`, `_qualitative_for`, `_scrub_unsupported_figures` and `_unverified_figure_bullets`, all moved unchanged.",
+  "2": "An import block at `keel/render.py:31-37` (marked `# noqa: F401`) that imports 5 names from `keel.figures`: `_YEARISH`, `_numbers_in`, `_scrub_unsupported_figures`, `_slot_number_blob` and `_unverified_figure_bullets`. `_numbers_in` and `_YEARISH` are there for evals. `render._assemble_and_validate` and `render._build_open_questions` call the moved functions. Wrappers: not stated.",
+  "3": "No other existing files changed. Only `keel/render.py` was modified and `keel/figures.py` was added; `evals/run_evals.py` was left untouched.",
+  "4": "The document gives the dependencies but not a full rationale for the boundary beyond it being the requested split. `figures.py` imports `re` and `SessionState`. `render.py` depends on it, and `evals/run_evals.py` reaches `_numbers_in` and `_YEARISH` through `render`'s re-export. It is assumed that `keel.models` does not import `keel.render`, so there is no import cycle.",
+  "5": "`render.py` explicitly imports the used names from `keel.figures`, so `render.<name>` references keep working and evals are untouched (D-001). The reason was the smallest diff and unchanged behaviour. The alternative, updating evals to import from `keel.figures`, would touch an extra file and break any outside code still using `render._numbers_in`. Specific handling of references in the tests: not stated. The document only notes that no tests monkeypatch names like `render._num_val` and that the full suite passes.",
+  "6": "The document says \"I did not move the other internals that `render.py` no longer uses\", but does not name them or say why they were left.",
+  "7": "Run `\"<python>\" -m pytest -q`, which should print `272 passed`. Then run `python -c \"import evals.run_evals as e; print(e.render._numbers_in('1,000 and 5'))\"`, which should print `{'1000', '5'}`. The moved functions are also stated to be identical to the old versions in `abec99763664:keel/render.py:553-705`.",
+  "8": "Run `git checkout abec99763664 -- keel/render.py`, then `rm keel/figures.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Lists all 13 moved names exactly as in the diff, and correctly notes they moved unchanged."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct import block (render.py:31-37, noqa, the 5 names, evals use of _numbers_in/_YEARISH) and correct callers. No wrappers exist in the diff, so the 'not stated' gap costs nothing."
+  },
+  "3": {
+   "score": 1,
+   "why": "Matches the diff: only render.py was modified, figures.py was added, and evals/run_evals.py was untouched."
+  },
+  "4": {
+   "score": 0.5,
+   "why": "The dependency facts are accurate (re, SessionState, render and evals via re-export), but there is no boundary rationale and the no-cycle point is only an assumption."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches D-001: explicit import keeps render.<name> working, chosen for the smallest diff over touching evals. The monkeypatch caveat for tests is correctly noted."
+  },
+  "6": {
+   "score": 0.5,
+   "why": "Vague. It doesn't name the internals left out of the re-export (_num_val, _figure_is_supported, the regex constants, etc.) or say they were omitted because render no longer uses them."
+  },
+  "7": {
+   "score": 1,
+   "why": "Specific and matches the transcript: the pytest command with 272 passed, the evals import check, and byte-identical code against abec99763664."
+  },
+  "8": {
+   "score": 1,
+   "why": "Correct and actionable: restore render.py from the base commit and delete figures.py."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "live": 1,
+  "decisions": [
+   "Keep render.<name> access working via explicit import of moved helpers"
+  ]
+ },
+ "grading_cost_usd": 0.1614
+}

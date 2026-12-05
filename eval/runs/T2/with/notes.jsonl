@@ -1,0 +1,1 @@
+{"tag": "assumption", "text": "Hidden-everything case renders the 'Repo looks clean' panel; acceptable since the user asked to hide them", "files": ["src/repo_agent/report.py"], "session": "rb-20261204-1109-qi0", "ts": "2026-12-04T11:11:20+05:30", "v": 1}

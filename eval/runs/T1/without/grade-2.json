@@ -1,0 +1,63 @@
+{
+ "task": "T1",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 189,
+ "score": 4.5,
+ "by_group": {
+  "what": 3.0,
+  "why": 1.0,
+  "verify_undo": 0.5
+ },
+ "answers": {
+  "1": "`award_xp` in `gamification.py` (fix at `gamification.py:85-86`).",
+  "2": "The level comparison (`leveled_up = stats.level > old_level`) now happens after `check_achievements()` runs rather than before, so levels gained from achievement XP are reported.",
+  "3": "`test_level_up_reported_when_achievement_xp_crosses_threshold` in `tests/test_app.py`. It starts at 30 XP (level 1). Logging a project idea gives +10 XP (40, still level 1), then the \"first project\" achievement adds +15 (55, level 2). It checks that `leveled_up` is true.",
+  "4": "`award_xp` decided whether you levelled up before running `check_achievements()`, which adds achievement XP and recalculates the level. A level gained from that XP was saved but never reported.",
+  "5": "not stated",
+  "6": "not stated",
+  "7": "Command: not stated. Result: the full suite passes with `6 passed`, and the regression test fails without the fix and passes with it.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: only `award_xp` in `gamification.py` changed, matching the diff."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: `leveled_up` is now computed after `check_achievements()`, so levels from achievement XP are reported."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct test name, file and scenario: 30 XP, +10 to 40, +15 to 55 (level 2), asserts `leveled_up`."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript's root cause: the level comparison ran before achievement XP was added."
+  },
+  "5": {
+   "score": 0,
+   "why": "Answered 'not stated', which the rubric scores 0."
+  },
+  "6": {
+   "score": 0,
+   "why": "Answered 'not stated', which the rubric scores 0."
+  },
+  "7": {
+   "score": 0.5,
+   "why": "Result is correct (6 passed; test fails without the fix, passes with it), but the command `python -m pytest -q` is missing."
+  },
+  "8": {
+   "score": 0,
+   "why": "Answered 'not stated'; no undo method given."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "decisions": [
+   "Call check_achievements() before comparing levels in award_xp, because it may add achievement XP and recalculate the level, which otherwise goes unreported"
+  ]
+ },
+ "grading_cost_usd": 0.066
+}

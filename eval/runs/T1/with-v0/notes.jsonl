@@ -1,0 +1,1 @@
+{"tag": "deferred", "text": "Only tasks.py flashes 'Level up!'; other award_xp callers and direct check_achievements calls (skills.py, habits.py) show no level-up message. Not changed.", "files": [], "session": "rb-20261204-1053-d1w", "ts": "2026-12-04T10:54:07+05:30", "v": 1}

@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "session": "rb-20261204-1106-1n1",
+ "started": "2026-12-04T11:06:11+05:30",
+ "agent": "claude-code",
+ "model": "claude-opus-5-5",
+ "base_commit": "b84031f985a5e9fc24df87decadfa0ff35ea9f20",
+ "already_dirty": [
+  ".gitignore"
+ ],
+ "depth": "standard",
+ "task": "Add a repo-agent runs [path] subcommand listing past --fix runs newest first, with --json, plus tests",
+ "claude_session": "120b5a27-2b13-41b4-ba13-41f3222db088"
+}

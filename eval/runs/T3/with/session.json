@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "session": "rb-20261204-1106-5kb",
+ "started": "2026-12-04T11:06:11+05:30",
+ "agent": "claude-code",
+ "model": "claude-opus-5-5",
+ "base_commit": "abec9976366474b4ef60b555ba781e135a73dcee",
+ "already_dirty": [
+  ".gitignore"
+ ],
+ "depth": "standard",
+ "task": "Move unsupported-figure checking from keel/render.py into keel/figures.py",
+ "claude_session": "2d4aefe1-be96-4d03-b61f-8bf392412deb"
+}

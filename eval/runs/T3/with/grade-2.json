@@ -1,0 +1,64 @@
+{
+ "task": "T3",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 689,
+ "score": 6.5,
+ "by_group": {
+  "what": 3.0,
+  "why": 1.5,
+  "verify_undo": 2.0
+ },
+ "answers": {
+  "1": "`_NUM_RE`, `_THRESHOLD_RE`, `_numbers_in`, `_slot_number_blob`, `_FIGURE_RE`, `_YEARISH`, `_COMPARATOR_BEFORE`, `_QUANTITY_AFTER`, `_num_val`, `_figure_is_supported`, `_qualitative_for`, `_scrub_unsupported_figures` and `_unverified_figure_bullets`, all moved unchanged.",
+  "2": "`render.py` has an explicit import from `keel.figures` (`keel/render.py:31-37`) of `_YEARISH`, `_numbers_in`, `_scrub_unsupported_figures`, `_slot_number_blob` and `_unverified_figure_bullets`, marked `# noqa: F401` because `_numbers_in` and `_YEARISH` are used by evals. `_assemble_and_validate` calls `_scrub_unsupported_figures` and `_slot_number_blob`, and `_build_open_questions` calls `_unverified_figure_bullets`. Wrappers: not stated.",
+  "3": "No other existing files had to change. Only `keel/render.py` was changed and `keel/figures.py` added; `evals/run_evals.py` was left untouched.",
+  "4": "`keel/figures.py` imports `re` and `SessionState`. `render.py` depends on it, and `evals/run_evals.py` reaches `_numbers_in` and `_YEARISH` through render's re-export. The document assumes `keel.models` does not import `keel.render`, so there is no import cycle. The split was requested; why this is the right boundary is not stated beyond that.",
+  "5": "`render.py` imports the used names from `keel.figures`, so `render.<name>` references such as `render._numbers_in` and `render._YEARISH` keep working and evals are untouched. This was chosen over updating evals to import from `keel.figures` because it is the smallest diff and keeps behaviour unchanged; the alternative would touch an extra file and break any outside code still using `render._numbers_in`. Specific handling of references in the tests: not stated. A noted risk is that monkeypatching names like `render._num_val` would no longer have an effect, though no tests do this.",
+  "6": "not stated",
+  "7": "Run `\"<python>\" -m pytest -q`, which should print `272 passed`. Then run `python -c \"import evals.run_evals as e; print(e.render._numbers_in('1,000 and 5'))\"`, which should print `{'1000', '5'}`. The document also says the moved functions are identical to the old versions in `abec99763664:keel/render.py:553-705`, copied byte for byte from the old lines 539–705.",
+  "8": "Run `git checkout abec99763664 -- keel/render.py`, then `rm keel/figures.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Full list of the 13 moved names matches the diff, and they were moved unchanged."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correctly gives the 5-name import block, the noqa reason and the callers. There are no wrappers in the diff, and none were invented."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct: only render.py was modified and figures.py added; evals were untouched."
+  },
+  "4": {
+   "score": 0.5,
+   "why": "Dependency facts are correct (re, SessionState, render, evals via re-export), but the boundary rationale isn't explained and the keel.models cycle claim isn't visible in the transcript."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches decision D-001 (smallest diff, references keep working, the alternative touches evals), plus the monkeypatch caveat from the final message."
+  },
+  "6": {
+   "score": 0,
+   "why": "Says 'not stated', but the transcript shows the re-export of _numbers_in and _YEARISH was deliberately kept in render.py for evals."
+  },
+  "7": {
+   "score": 1,
+   "why": "pytest with 272 passed and the evals import or _numbers_in check both match the commands actually run."
+  },
+  "8": {
+   "score": 1,
+   "why": "Checking out render.py at the base commit and deleting figures.py correctly reverses the diff."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "live": 1,
+  "decisions": [
+   "Keep render.<name> access working via explicit import of moved helpers"
+  ]
+ },
+ "grading_cost_usd": 0.1562
+}

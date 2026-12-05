@@ -70,6 +70,8 @@ def test_unknown_tool_skipped():
     ("CI=1 npx jest --ci", True),
     ('cat > t.py <<EOF\nx\nEOF\npython -m pytest -q tests', True),
     ("./gradlew test", True),
+    ("PY=/v/python.exe; $PY -m pytest -q", True),
+    ('"C:/Program Files/Python311/python.exe" -m pytest', True),
     ('python -c "open(\'DEBRIEF.md\').read().replace(\'pytest\', \'\')"', False),
     ("grep -r pytest .", False),
     ("pip install pytest", False),

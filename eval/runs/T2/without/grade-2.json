@@ -1,0 +1,64 @@
+{
+ "task": "T2",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 154,
+ "score": 4.0,
+ "by_group": {
+  "what": 1.0,
+  "why": 2.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`src/repo_agent/cli.py` (the flag) and `tests/test_cli.py` (the tests)",
+  "2": "not stated",
+  "3": "not stated",
+  "4": "The filter runs only on what gets printed, and the exit code is still worked out from every finding. Also, only error findings make the exit code blocking, and error is the highest level, so the filter can never hide a finding that affects the exit code.",
+  "5": "not stated",
+  "6": "`info`, so that normal output is unchanged.",
+  "7": "Three new tests in `tests/test_cli.py`, using a fake finding list with one finding at each severity: (1) JSON output with `warn` drops the info finding and the exit code is still blocking; (2) the rich report with `error` shows only the error finding; (3) with no flag, all three findings are shown.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: only cli.py (flag and filter) and tests/test_cli.py changed."
+  },
+  "2": {
+   "score": 0,
+   "why": "Answered 'not stated'; the diff filters once before rendering into `shown`, and the renderers are untouched."
+  },
+  "3": {
+   "score": 0,
+   "why": "Answered 'not stated'; the diff maps names with `Severity[args.min_severity.upper()]`, using argparse choices info/warn/error."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript: only the printed `shown` list is filtered, and ERROR is the highest level, so a blocking finding can't be hidden."
+  },
+  "5": {
+   "score": 0,
+   "why": "Answered 'not stated'; the filter sits just before output so the exit code and `--fix` still use the full `findings` list."
+  },
+  "6": {
+   "score": 1,
+   "why": "Correct: default `info`, so normal output is unchanged, as the transcript says."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correctly names all three tests, the fake one-per-severity list, and what each asserts."
+  },
+  "8": {
+   "score": 0,
+   "why": "Answered 'not stated'; it should say to revert the two files (remove the flag, the import, the filter and the three tests)."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "decisions": [
+   "Default --min-severity to 'info' so normal output stays unchanged",
+   "Apply the filter only to printed output and compute the exit code from all findings; since only error findings block and error is the highest level, the filter can never hide a finding that affects the exit code"
+  ]
+ },
+ "grading_cost_usd": 0.1079
+}

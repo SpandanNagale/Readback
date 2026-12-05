@@ -1,0 +1,63 @@
+{
+ "task": "T1",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 189,
+ "score": 4.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 1.0,
+  "verify_undo": 0.0
+ },
+ "answers": {
+  "1": "`award_xp` in `gamification.py` (the fix is at `gamification.py:85-86`).",
+  "2": "The level comparison (`leveled_up = stats.level > old_level`) now happens after `check_achievements()` runs instead of before, so levels gained from achievement XP are counted.",
+  "3": "`test_level_up_reported_when_achievement_xp_crosses_threshold` in `tests/test_app.py`. It starts at 30 XP (level 1). Logging a project idea gives +10 XP, reaching 40 (still level 1). The \"first project\" achievement then adds +15, reaching 55 (level 2). The test checks that `leveled_up` is true.",
+  "4": "`award_xp` decided whether you levelled up before running `check_achievements()`. That function adds achievement XP and recalculates the level, so a level gained from that XP was saved but never reported.",
+  "5": "not stated",
+  "6": "not stated",
+  "7": "not stated",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: award_xp in gamification.py, matching the diff."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: leveled_up is now computed after check_achievements(), so achievement XP counts."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct test name, file and scenario (30 to 40 to 55 XP, level 2, leveled_up true)."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript's root cause: level compared before achievement XP was added."
+  },
+  "5": {
+   "score": 0,
+   "why": "Answered 'not stated'; the rubric scores that 0."
+  },
+  "6": {
+   "score": 0,
+   "why": "Answered 'not stated'; the rubric scores that 0."
+  },
+  "7": {
+   "score": 0,
+   "why": "Transcript shows pytest -q run with and without the fix (fails without, '6 passed' with); answer says not stated."
+  },
+  "8": {
+   "score": 0,
+   "why": "Answered 'not stated'; reverting the gamification.py line swap and the added test was derivable from the diff."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "decisions": [
+   "Call check_achievements() before comparing levels in award_xp, because it may add achievement XP and recalculate the level, so a level gained from that XP would otherwise go unreported."
+  ]
+ },
+ "grading_cost_usd": 0.0855
+}

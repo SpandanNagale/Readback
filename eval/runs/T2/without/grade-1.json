@@ -1,0 +1,65 @@
+{
+ "task": "T2",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 154,
+ "score": 4.0,
+ "by_group": {
+  "what": 1.0,
+  "why": 2.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`src/repo_agent/cli.py` (the flag) and `tests/test_cli.py` (the tests)",
+  "2": "not stated",
+  "3": "not stated",
+  "4": "The filter runs only on what gets printed, and the exit code is still worked out from every finding. Also, only error findings make the exit code blocking and error is the highest level, so the filter can never hide a finding that affects the exit code.",
+  "5": "not stated",
+  "6": "`info`, so that normal output is unchanged.",
+  "7": "Three new tests in `tests/test_cli.py`, using a fake finding list with one finding at each severity: (1) JSON output with `warn` drops the info finding and the exit code is still blocking; (2) the rich report with `error` shows only the error finding; (3) with no flag, all three findings are shown.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: cli.py for the flag and filter, test_cli.py for the tests."
+  },
+  "2": {
+   "score": 0,
+   "why": "Answered 'not stated', but the diff filters before rendering and passes `shown` to both to_json and render."
+  },
+  "3": {
+   "score": 0,
+   "why": "Answered 'not stated', but the diff maps them with Severity[args.min_severity.upper()]."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript: only the displayed list is filtered, the exit code uses all findings, and ERROR is the highest level so it can't be hidden."
+  },
+  "5": {
+   "score": 0,
+   "why": "Answered 'not stated', but the transcript says filtering only the printed output keeps the exit code and --fix on the full list."
+  },
+  "6": {
+   "score": 1,
+   "why": "Correct: the default is info so normal output is unchanged."
+  },
+  "7": {
+   "score": 1,
+   "why": "Accurately describes the three tests and what each one asserts."
+  },
+  "8": {
+   "score": 0,
+   "why": "Answered 'not stated'; the undo is reverting the edits to cli.py and test_cli.py."
+  }
+ },
+ "decisions": {
+  "count": 3,
+  "decisions": [
+   "Default --min-severity to info so that normal output stays unchanged",
+   "Apply the filter only to printed output and compute the exit code from all findings; since only error findings block and error is the highest level, the filter can never hide a finding that affects the exit code",
+   "Pass the full, unfiltered finding list to --fix so the flag changes only what is displayed"
+  ]
+ },
+ "grading_cost_usd": 0.0952
+}

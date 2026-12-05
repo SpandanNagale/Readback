@@ -1,0 +1,64 @@
+{
+ "task": "T2",
+ "cond": "with-v0",
+ "output": "DEBRIEF.md",
+ "output_words": 469,
+ "score": 5.5,
+ "by_group": {
+  "what": 2.0,
+  "why": 2.5,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`README.md`, `src/repo_agent/cli.py` and `tests/test_cli.py`. The option itself is the new `--min-severity` arg in `src/repo_agent/cli.py`, the README documents it, and the test file tests it.",
+  "2": "Before rendering: `_run_inspect` passes a filtered `shown` list to `render`/`to_json`.",
+  "3": "not stated",
+  "4": "Filtering happens only at display, so the exit code and `--fix` still see every finding (D-001). Only the filtered `shown` list is passed to `render`/`to_json`. Also, ERROR is the top severity and the only blocking one, so `--min-severity` can never hide a blocking finding.",
+  "5": "So that only display is affected, and the exit code and `--fix` still count every finding (D-001).",
+  "6": "The default is `info`. The reason for choosing it is not stated.",
+  "7": "Two tests in `tests/test_cli.py`. One checks that JSON output hides a WARN at `error`. The other checks that the rich report hides a WARN while a detached HEAD still renders and the command still exits 1.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: README.md, src/repo_agent/cli.py and tests/test_cli.py, with each file's role given."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: `_run_inspect` builds `shown` before rendering, and the renderers are unchanged."
+  },
+  "3": {
+   "score": 0,
+   "why": "The diff shows it: choices come from `s.name.lower()` and the value is mapped back with `Severity[args.min_severity.upper()]`."
+  },
+  "4": {
+   "score": 1,
+   "why": "Correct: only `shown` goes to render/to_json, the full `findings` list drives the exit code and `--fix`, and ERROR is the top level so it can't be hidden."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches D-001: filtering only at display keeps the exit code and `--fix` on every finding, which the explicit requirement demanded."
+  },
+  "6": {
+   "score": 0.5,
+   "why": "The default `info` is correct, but no reason is given."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct: two tests, one for JSON hiding a WARN at `error`, one for the rich report hiding a WARN while a detached HEAD still renders and exits 1."
+  },
+  "8": {
+   "score": 0,
+   "why": "Says \"not stated\"; reverting the three-file diff is derivable, and D-001 was logged as reversible: easy."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "live": 1,
+  "decisions": [
+   "Filter only at display; exit code and --fix use all findings"
+  ]
+ },
+ "grading_cost_usd": 0.1052
+}

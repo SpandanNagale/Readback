@@ -16,9 +16,9 @@ EDIT_TOOLS = {"Edit", "MultiEdit", "Write", "NotebookEdit"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
 SUBAGENT_TOOLS = {"Task", "Agent"}
 # A test runner at the start of one step of a compound command, after optional env vars and a
-# launcher (python -m, npx, uv run...). Anchoring keeps `python -c "...pytest..."` from counting.
+# launcher (any `<exe> -m`, npx, uv run...). Anchoring keeps `python -c "...pytest..."` from counting.
 TEST_CMD = re.compile(
-    r"^(?:\w+=\S*\s+)*(?:\S*python[\d.]*(?:\.exe)?\s+-m\s+|npx\s+|uv\s+run\s+|poetry\s+run\s+|pipenv\s+run\s+)?"
+    r"^(?:\w+=\S*\s+)*(?:(?:\"[^\"]+\"|'[^']+'|\S+)\s+-m\s+|npx\s+|uv\s+run\s+|poetry\s+run\s+|pipenv\s+run\s+)?"
     r"(?:\S*/)?(pytest|py\.test|unittest|(?:npm|yarn|pnpm|bun)\s+(?:run\s+)?test|go\s+test|cargo\s+test"
     r"|mvn\s+test|\S*gradle\w*\s+test|jest|vitest|rspec|phpunit|dotnet\s+test|tox|nox)\b")
 STEPS = re.compile(r"&&|\|\||;|\||\n")

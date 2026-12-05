@@ -1,0 +1,65 @@
+{
+ "task": "T3",
+ "cond": "with-v0",
+ "output": "DEBRIEF.md",
+ "output_words": 489,
+ "score": 5.0,
+ "by_group": {
+  "what": 2.0,
+  "why": 2.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "Functions: the unsupported-figure helpers from `_numbers_in` through `_unverified_figure_bullets` (lines 539–705 of the old `render.py`), which include `_slot_number_blob` and `_scrub_unsupported_figures` only insofar as the document names them: `_slot_number_blob` is stated as moved. Constants: `_NUM_RE`, `_THRESHOLD_RE`, `_FIGURE_RE`, `_YEARISH`, `_COMPARATOR_BEFORE`, `_QUANTITY_AFTER`. The full list of function names is not stated.",
+  "2": "A `from keel.figures import (...)` block for the five names still used. It imports `_numbers_in` and `_YEARISH` back so `evals/run_evals.py` can still reach them as `render.*`, and it keeps callers inside `render.py` working. The other three names are not stated. The diff of `render.py` should show only removed lines plus this import block.",
+  "3": "No other existing files changed. Only 2 files were touched: `keel/render.py` (changed) and `keel/figures.py` (added).",
+  "4": "The user asked for this split. `_slot_number_blob` moved because it sits inside the requested range. `figures.py` imports `re` and `SessionState`, and `render.py` imports from it. Why this is the right boundary beyond the user's request is not stated.",
+  "5": "`render.py` imports the names back from `keel.figures`, so `render._numbers_in` and `render._YEARISH` in the evals, and callers inside `render.py`, keep working unchanged. A comment at `evals/run_evals.py:207` mentioning `render._scrub_unsupported_figures` was left alone because that name still works through the import. How references in the tests were handled is not stated.",
+  "6": "not stated",
+  "7": "Run `\"<python>\" -m pytest -q` and expect `272 passed`. Check that `git diff keel/render.py` shows only removed lines plus the new import block. Diff the removed lines against `keel/figures.py` from line 9 on; blank lines should be the only difference. The document conflicts on test runs: the scaffold and section 10 say no tests were run, while section 8 says pytest ran (exit 0, 272 passed) but the hooks did not record it.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 0.5,
+   "why": "Constants are right, but the functions are vague and the reader says the full list is not stated, even though the diff names all seven (_numbers_in, _slot_number_blob, _num_val, _figure_is_supported, _qualitative_for, _scrub_unsupported_figures, _unverified_figure_bullets)."
+  },
+  "2": {
+   "score": 0.5,
+   "why": "Correctly describes the five-name re-import and the evals reason, but misses the other three (_scrub_unsupported_figures, _slot_number_blob, _unverified_figure_bullets), which the diff shows."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct: only keel/render.py changed and keel/figures.py was added."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the transcript: the user asked for it, figures.py depends on re and SessionState, render imports figures, and _slot_number_blob is in range (D-002)."
+  },
+  "5": {
+   "score": 1,
+   "why": "Correct: names are re-imported into render so render.* in evals keeps working with zero changes elsewhere, and the run_evals.py:207 comment was left alone; nothing shows the tests needed handling."
+  },
+  "6": {
+   "score": 0,
+   "why": "Says 'not stated', but the transcript shows _numbers_in and _YEARISH were deliberately re-imported into render.py only for evals access, so that no other file had to change."
+  },
+  "7": {
+   "score": 1,
+   "why": "Gives the exact pytest command and the expected 272 passed, plus the diff checks, and correctly notes the scaffold's 'no tests run' conflict."
+  },
+  "8": {
+   "score": 0,
+   "why": "Says 'not stated'; the move is easily reversible (decision log says reversible easy), e.g. by reverting the diff or deleting figures.py and restoring the lines."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 2,
+  "decisions": [
+   "Re-import moved helpers into render's namespace",
+   "Move _slot_number_blob too"
+  ]
+ },
+ "grading_cost_usd": 0.1488
+}

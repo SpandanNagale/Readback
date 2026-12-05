@@ -1,0 +1,65 @@
+{
+ "task": "T2",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 841,
+ "score": 7.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.5,
+  "verify_undo": 1.5
+ },
+ "answers": {
+  "1": "`README.md`, `src/repo_agent/cli.py`, and `tests/test_cli.py` (all modified; none added or deleted).",
+  "2": "Before rendering: `_run_inspect` in `cli.py` builds `shown` and passes it to `render`/`to_json`. The renderers did not get a new parameter.",
+  "3": "The argument is upper-cased and used to look up the enum member by name: `Severity[args.min_severity.upper()]`. The argparse `choices` are derived from the enum, so an unknown level is a usage error before the lookup runs.",
+  "4": "The flag is meant to be display-only: the request framed it as hiding output, and computing the exit code from the unfiltered list satisfies the no-change requirement (D-001, D-002). In the code, only `shown` is filtered. The unfiltered `findings` list still feeds the `is_blocking` exit check and `run_fix`.",
+  "5": "Filtering in `cli` before `render`/`to_json` gives a single filter point and leaves the exit code and `--fix` using the full list. The rejected alternative, a `min_severity` parameter on `render` and `to_json`, would have changed two signatures and duplicated the filtering.",
+  "6": "The default is `info`. Why it was chosen: not stated.",
+  "7": "Five tests in `tests/test_cli.py`: JSON filtering, rich report filtering, the default showing all findings, the exit code being unchanged, and an invalid level being rejected.",
+  "8": "Run `git checkout b84031f985a5 -- README.md src/repo_agent/cli.py tests/test_cli.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Matches the diff: README.md, cli.py and test_cli.py are all modified, and no files were added or deleted."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: `_run_inspect` builds `shown` before render/to_json, and the renderers are unchanged."
+  },
+  "3": {
+   "score": 1,
+   "why": "Matches the code: `Severity[args.min_severity.upper()]`, with choices built from the enum names."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches D-001/D-002 and the code: only `shown` is filtered, and `findings` still goes to the exit check and run_fix."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the logged decision: one filter point, and the rejected alternative would have changed two signatures."
+  },
+  "6": {
+   "score": 0.5,
+   "why": "The `info` default is correct, but the reason is given as not stated; the tests show it was chosen to show every finding by default."
+  },
+  "7": {
+   "score": 1,
+   "why": "Matches the 5 tests in the diff and what each one checks."
+  },
+  "8": {
+   "score": 0.5,
+   "why": "Reverting the three files is the right approach, but hash b84031f985a5 appears nowhere in the transcript or diff. 'No side effects' also ignores the .readback session artifacts."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 2,
+  "decisions": [
+   "Filter findings in cli._run_inspect, display-only",
+   "--fix still sees all findings"
+  ]
+ },
+ "grading_cost_usd": 0.1126
+}

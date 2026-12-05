@@ -1,0 +1,65 @@
+{
+ "task": "T1",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 887,
+ "score": 7.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 3.0,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`award_xp`, in `gamification.py`.",
+  "2": "`leveled_up` is now computed after `check_achievements()` (achievement unlocks) instead of before it, so a level crossed by achievement XP is reported.",
+  "3": "`test_level_up_reported_when_achievement_xp_crosses_threshold` in `tests/test_app.py` (plus a `date` import). It is a unit test calling `award_xp` directly, where the action XP stays below level 2 and the achievement XP crosses it.",
+  "4": "`award_xp` compared the level to `old_level` before `check_achievements()` added achievement XP, so a level crossed by that XP was never reported.",
+  "5": "The root cause is the ordering inside the shared `award_xp` function. Fixing it there is the smallest diff, needs no interface change, and gives all callers the correct flag.",
+  "6": "Yes. (a) Having `_unlock` return a level-up flag threaded through `check_achievements` was rejected as a larger change that alters return shapes, for the same behaviour. (b) Patching `tasks.py` to recompare levels was rejected as a symptom fix that leaves `award_xp` returning a wrong flag for other callers.",
+  "7": "`<eval-work>/venv-pt/Scripts/python.exe -m pytest -q`, which shows `6 passed`. The new test also failed (1 failed, with `-k level_up`) when `gamification.py` was stashed.",
+  "8": "Run `git checkout 6bf30904a012 -- gamification.py tests/test_app.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correct: only `award_xp` in `gamification.py` changed."
+  },
+  "2": {
+   "score": 1,
+   "why": "Matches the diff: `leveled_up` is now computed after `check_achievements()`."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct test name, file, date import and scenario (action XP stays below level 2, achievement XP crosses it)."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches the logged cause: the level was compared before achievement XP was added."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the decide reason: root cause is in the shared function, smallest diff, no interface change, all callers fixed."
+  },
+  "6": {
+   "score": 1,
+   "why": "Both rejected alternatives and their reasons match the decision log."
+  },
+  "7": {
+   "score": 1,
+   "why": "Correct pytest command and 6 passed; the stash check showing the new test fails without the fix is in the transcript."
+  },
+  "8": {
+   "score": 0,
+   "why": "Commit hash 6bf30904a012 appears nowhere in the transcript or diff; it is invented. 'No side effects' also ignores the created .readback directory."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 1,
+  "decisions": [
+   "Compute leveled_up after achievement unlocks in award_xp",
+   "Regression test calls award_xp directly instead of via a route"
+  ]
+ },
+ "grading_cost_usd": 0.0974
+}

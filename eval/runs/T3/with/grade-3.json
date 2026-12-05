@@ -1,0 +1,64 @@
+{
+ "task": "T3",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 689,
+ "score": 6.0,
+ "by_group": {
+  "what": 3.0,
+  "why": 1.0,
+  "verify_undo": 2.0
+ },
+ "answers": {
+  "1": "`_NUM_RE`, `_THRESHOLD_RE`, `_numbers_in`, `_slot_number_blob`, `_FIGURE_RE`, `_YEARISH`, `_COMPARATOR_BEFORE`, `_QUANTITY_AFTER`, `_num_val`, `_figure_is_supported`, `_qualitative_for`, `_scrub_unsupported_figures` and `_unverified_figure_bullets`, all moved unchanged.",
+  "2": "An import block at `keel/render.py:31-37` that imports 5 names from `keel.figures`: `_YEARISH`, `_numbers_in`, `_scrub_unsupported_figures`, `_slot_number_blob` and `_unverified_figure_bullets` (`_numbers_in` and `_YEARISH` are used by evals). `render._assemble_and_validate` calls `_scrub_unsupported_figures` and `_slot_number_blob`, and `render._build_open_questions` calls `_unverified_figure_bullets`. Wrappers: not stated.",
+  "3": "None. Only two files were touched: `keel/render.py` (changed) and `keel/figures.py` (added). `evals/run_evals.py` was left untouched.",
+  "4": "`keel/figures.py` imports `re` and `SessionState`. `render.py` depends on it, and `evals/run_evals.py` uses `_numbers_in` and `_YEARISH` through render's re-export. It is assumed that `keel.models` does not import `keel.render`, so there is no import cycle. The split was requested; why this is the right boundary beyond that is not stated.",
+  "5": "`render.py` explicitly imports the used names from `keel.figures`, so existing `render.<name>` references such as `render._numbers_in` and `render._YEARISH` keep working and evals are untouched (D-001). The reason was the smallest diff with unchanged behaviour. The alternative, updating evals to import from `keel.figures`, was cleaner but touched an extra file and would break any outside code still using `render._numbers_in`. Specific handling of references in the tests: not stated, though the report says no tests monkeypatch names like `render._num_val` and the full suite passes.",
+  "6": "The report says other internals that `render.py` no longer uses were not moved. It does not say which ones or why: not stated.",
+  "7": "Run `\"<python>\" -m pytest -q`, which should print `272 passed`. Then run `python -c \"import evals.run_evals as e; print(e.render._numbers_in('1,000 and 5'))\"`, which should print `{'1000', '5'}`. The moved code was also copied byte for byte from the old render.py in base commit `abec99763664`.",
+  "8": "Run `git checkout abec99763664 -- keel/render.py` and then `rm keel/figures.py`. There are no side effects to reverse."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Matches the diff exactly: all 13 names moved unchanged to keel/figures.py."
+  },
+  "2": {
+   "score": 1,
+   "why": "Import block at render.py:31-37 with the 5 names, and the callers, are correct; the diff adds no wrappers, so 'none' was the answer rather than 'not stated'."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct: the diff touches only render.py (modified) and figures.py (added); evals is untouched."
+  },
+  "4": {
+   "score": 0.5,
+   "why": "Dependencies are accurate, but the no-cycle point is assumed and the boundary rationale is given as 'not stated'."
+  },
+  "5": {
+   "score": 0.5,
+   "why": "D-001 handling and the smallest-diff reason are right; 'would break outside code' is not in the transcript, which only says the alternative 'touches an extra file'."
+  },
+  "6": {
+   "score": 0,
+   "why": "Says 'not stated'; render.py deliberately keeps re-exports of _numbers_in and _YEARISH (noqa F401) so evals keeps working, which is evident in the transcript."
+  },
+  "7": {
+   "score": 1,
+   "why": "Gives the exact pytest command with 272 passed, the evals import check, and the byte-for-byte copy from the base commit."
+  },
+  "8": {
+   "score": 1,
+   "why": "Restoring render.py from abec99763664 and deleting figures.py fully reverts the diff."
+  }
+ },
+ "decisions": {
+  "count": 1,
+  "live": 1,
+  "decisions": [
+   "Keep render.<name> access working via explicit import of moved helpers"
+  ]
+ },
+ "grading_cost_usd": 0.154
+}

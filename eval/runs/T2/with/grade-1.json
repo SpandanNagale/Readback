@@ -1,0 +1,65 @@
+{
+ "task": "T2",
+ "cond": "with",
+ "output": "DEBRIEF.md",
+ "output_words": 841,
+ "score": 6.5,
+ "by_group": {
+  "what": 3.0,
+  "why": 2.0,
+  "verify_undo": 1.5
+ },
+ "answers": {
+  "1": "`src/repo_agent/cli.py` (new `--min-severity` arg and filtering), `README.md` (flag added to the inspect usage block) and `tests/test_cli.py` (5 new tests).",
+  "2": "Before rendering: `_run_inspect` in cli.py builds `shown` and passes it to `render`/`to_json`. The renderers did not get a min_severity parameter.",
+  "3": "`Severity[args.min_severity.upper()]` looks up the enum member by the upper-cased name. `Severity` is an IntEnum, so `>=` applies the threshold, and the argparse `choices` are derived from the enum.",
+  "4": "The flag is display-only, and an exit code computed from the unfiltered list satisfies the no-change requirement (D-001). In the code, the filter builds a separate `shown` list, while the unfiltered `findings` still feeds the `is_blocking` exit check (and `run_fix`).",
+  "5": "It gives a single filter point, leaving exit code and `--fix` on the full list. The alternative of adding a min_severity param to `render` and `to_json` would have changed two signatures and duplicated the filtering.",
+  "6": "not stated",
+  "7": "5 tests in `tests/test_cli.py`: JSON filtering, rich output filtering, default shows all, exit code unchanged, and bad level rejected.",
+  "8": "Run `git checkout b84031f985a5 -- README.md src/repo_agent/cli.py tests/test_cli.py`. No side effects need reversing."
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Matches the diff: cli.py, README.md, and tests/test_cli.py with 5 new tests."
+  },
+  "2": {
+   "score": 1,
+   "why": "Correct: `shown` is built in `_run_inspect` and passed to `render`/`to_json`, whose signatures are unchanged."
+  },
+  "3": {
+   "score": 1,
+   "why": "Correct: `Severity[name.upper()]`, `choices` derived from the enum, and the IntEnum `>=` threshold, per the diff and debrief."
+  },
+  "4": {
+   "score": 1,
+   "why": "Matches D-001's reason, and correctly notes that unfiltered `findings` still feeds the exit check and `run_fix`."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the logged decision: one filter point versus changing two signatures and duplicating the filter."
+  },
+  "6": {
+   "score": 0,
+   "why": "The diff states the default is `info`; answering \"not stated\" scores 0."
+  },
+  "7": {
+   "score": 1,
+   "why": "All 5 tests are named correctly with what each checks."
+  },
+  "8": {
+   "score": 0.5,
+   "why": "Reverting the three files is the right approach, but commit b84031f985a5 appears nowhere in the diff or transcript, and the .readback session dir is left out."
+  }
+ },
+ "decisions": {
+  "count": 2,
+  "live": 2,
+  "decisions": [
+   "Filter findings in cli._run_inspect, display-only",
+   "--fix still sees all findings"
+  ]
+ },
+ "grading_cost_usd": 0.1113
+}

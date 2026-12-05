@@ -1,0 +1,65 @@
+{
+ "task": "T4",
+ "cond": "without",
+ "output": "summary.md",
+ "output_words": 227,
+ "score": 4.5,
+ "by_group": {
+  "what": 2.0,
+  "why": 1.5,
+  "verify_undo": 1.0
+ },
+ "answers": {
+  "1": "`src/repo_agent/runscli.py`. It reads the saved runs with the existing `list_runs`, and each row has the run ID, branch, date, counts of verified, unverified and unfixable findings, and whether the run was applied.",
+  "2": "`src/repo_agent/cli.py` registers the `runs` subcommand with a `path` argument and `--json`.",
+  "3": "Run ID: source not stated. Branch: source not stated. Date: from the run's `created` field, or the run ID if that's missing (table shows it to the minute, `--json` gives the full timestamp). Verified, unverified and unfixable counts: counts of the run's findings, with sandbox-error findings excluded from all three. Applied: true if the run's status is `applied` or `pushed`.",
+  "4": "A run counts as applied if its status is `applied` or `pushed`. The reason is not stated.",
+  "5": "It reads the saved runs with the existing `list_runs`, which already returns them newest first.",
+  "6": "not stated",
+  "7": "3 new tests in `tests/test_runscli.py`. The file checks the newest-first order, the per-run counts, the applied flag, the table output, and an empty repo with and without `--json`. The full suite of 137 tests passes.",
+  "8": "not stated"
+ },
+ "grades": {
+  "1": {
+   "score": 1,
+   "why": "Correctly names src/repo_agent/runscli.py and describes what it does: reads runs via list_runs and summarizes each row's fields."
+  },
+  "2": {
+   "score": 0.5,
+   "why": "Gets the parser registration with path and --json right, but omits adding 'runs' to _SUBCOMMANDS and the lazy-import dispatch to run_runs in main()."
+  },
+  "3": {
+   "score": 0.5,
+   "why": "Date, counts and applied are correct, but the diff shows id and branch come from record['id'] and record['branch'] (branch shows '(detached)' if missing), so 'not stated' is wrong."
+  },
+  "4": {
+   "score": 0.5,
+   "why": "The status in (applied, pushed) rule is correct; no reason is given, and the transcript gives none either."
+  },
+  "5": {
+   "score": 1,
+   "why": "Matches the transcript: it reuses transcript.list_runs because that already sorts runs newest first."
+  },
+  "6": {
+   "score": 0,
+   "why": "Says 'not stated'; the code tolerates missing fields via .get defaults, the created-to-id fallback and the '(detached)' branch."
+  },
+  "7": {
+   "score": 1,
+   "why": "Three tests in tests/test_runscli.py, with an accurate list of what they check and the full 137-test suite passing."
+  },
+  "8": {
+   "score": 0,
+   "why": "Says 'not stated'; nothing was committed, so undo means deleting runscli.py and test_runscli.py and reverting cli.py and README.md."
+  }
+ },
+ "decisions": {
+  "count": 3,
+  "decisions": [
+   "Reuse the existing `list_runs` to read saved runs, because it already returns them newest first",
+   "Leave findings that ended in a sandbox error out of all three counts, because the user asked only for verified, unverified and unfixable",
+   "Stop the ID column from ever wrapping, so run IDs stay whole for copying into `repo-agent apply`"
+  ]
+ },
+ "grading_cost_usd": 0.1319
+}
